@@ -1,0 +1,7 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useState, type FormEvent } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { pageHead } from '@/lib/page-head';
+export const Route=createFileRoute('/redefinir-senha')({head:()=>pageHead('Redefinir senha','Recupere o acesso à sua conta Merengue Gênesis.'),component:Reset});
+function Reset(){const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();const data=new FormData(e.currentTarget);setBusy(true);const {error}=await supabase.auth.updateUser({password:String(data.get('password'))});setMessage(error?'O link expirou ou a senha é inválida. Solicite um novo link de recuperação.':'Senha atualizada. Você já pode voltar ao estoque.');setBusy(false);}return <main className="mx-auto max-w-md px-6 py-20"><h1>Redefinir senha</h1><p className="form-note mt-3 mb-6">MERENGUE GÊNESIS</p><form onSubmit={submit}><label className="field">Nova senha<input type="password" name="password" required minLength={8} autoComplete="new-password"/></label><Button className="mt-5 w-full" disabled={busy}>Salvar nova senha</Button></form><p role="status" className="form-note mt-5">{message}</p><Button asChild variant="link" className="mt-3"><a href="/">Voltar ao estoque</a></Button></main>}

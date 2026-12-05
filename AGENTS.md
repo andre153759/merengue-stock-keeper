@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Inventory application
+- Keep inventory business transactions in authenticated PostgreSQL RPCs with row locks and immutable movement records, so invoice import is atomic and duplicate keys cannot debit stock twice.
+- Keep the public dashboard in demonstration mode until a verified Cloud session exists; sample state is memory-only and must never be copied into real accounts.
+- Reuse the inventory provider and workspace across content routes, so filters, imports, and saved changes remain consistent between screens.
