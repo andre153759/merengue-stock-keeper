@@ -6,19 +6,10 @@ export type Movement = { id: string; productId: string; quantity: number; reason
 export const number = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 export const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export const dateLabel = (value: string) => new Date(value).toLocaleDateString('pt-BR');
-export const demoProducts: Product[] = [
-  {id:'demo-1',sku:'MER-001',name:'Merengue tradicional 100g',unit:'UN',stock:1240,minimum:200,category:'Tradicional'},
-  {id:'demo-2',sku:'MER-002',name:'Merengue de morango 100g',unit:'UN',stock:860,minimum:200,category:'Morango'},
-  {id:'demo-3',sku:'MER-003',name:'Merengue colorido 100g',unit:'UN',stock:145,minimum:200,category:'Colorido'},
-  {id:'demo-4',sku:'MER-004',name:'Merengue tradicional 500g',unit:'UN',stock:320,minimum:100,category:'Tradicional'},
-  {id:'demo-5',sku:'MER-005',name:'Merengue de limão 100g',unit:'UN',stock:90,minimum:150,category:'Limão'},
-  {id:'demo-6',sku:'MER-006',name:'Mini merengue 200g',unit:'UN',stock:580,minimum:100,category:'Tradicional'},
-];
-export const demoInvoices: Invoice[] = [
-  {id:'n1',key:'1'.repeat(44),number:'000.248',customer:'Supermercado Bom Preço',issuedAt:'2026-12-05T11:20:00Z',createdAt:'2026-12-05T11:20:00Z',total:1280,items:[{sku:'MER-001',name:'Merengue tradicional 100g',quantity:160,unit:'UN',total:1280}]},
-  {id:'n2',key:'2'.repeat(44),number:'000.247',customer:'Distribuidora Doce Sabor',issuedAt:'2026-12-05T10:05:00Z',createdAt:'2026-12-05T10:05:00Z',total:2160,items:[{sku:'MER-002',name:'Merengue de morango 100g',quantity:240,unit:'UN',total:2160}]},
-  {id:'n3',key:'3'.repeat(44),number:'000.246',customer:'Empório Santa Clara',issuedAt:'2026-12-04T17:10:00Z',createdAt:'2026-12-04T17:10:00Z',total:680,items:[{sku:'MER-004',name:'Merengue tradicional 500g',quantity:40,unit:'UN',total:680}]},
-];
+export type InventoryData = { products: Product[]; invoices: Invoice[]; movements: Movement[] };
+export function inventoryData(userId: string | undefined, saved: InventoryData | undefined): InventoryData {
+  return userId && saved ? saved : { products: [], invoices: [], movements: [] };
+}
 export function parseNfe(xml: string): InvoiceInput {
   if (/<!DOCTYPE|<!ENTITY/i.test(xml)) throw new Error('XML com declaração externa não é permitido.');
   const doc = new DOMParser().parseFromString(xml,'application/xml');

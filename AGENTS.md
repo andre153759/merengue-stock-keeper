@@ -31,5 +31,5 @@ use the editor.
 
 ## Inventory application
 - Keep inventory business transactions in authenticated PostgreSQL RPCs with row locks and immutable movement records, so invoice import is atomic and duplicate keys cannot debit stock twice.
-- Keep the public dashboard in demonstration mode until a verified Cloud session exists; sample state is memory-only and must never be copied into real accounts.
+- Keep the public dashboard empty until a verified Cloud session exists and load only persisted account data; route all signed-out write actions to sign-in to prevent unsaved inventory changes.
 - Reuse the inventory provider and workspace across content routes, so filters, imports, and saved changes remain consistent between screens.

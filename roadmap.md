@@ -1,5 +1,6 @@
 # Controle de estoque
-- [ ] Painel, produtos e movimentações.
-- [ ] Registro de NF-e por XML com baixa atômica e prevenção de duplicidade.
-- [ ] Acesso seguro e dados persistentes.
-- [ ] Testar importação e conferir telas em computador e celular.
+- [x] Painel, produtos e movimentações.
+- [x] Registro de NF-e por XML com baixa atômica e prevenção de duplicidade.
+- [x] Acesso seguro e dados persistentes.
+- [x] Testar importação e conferir telas em computador e celular.
+- [x] Remover dados fictícios das telas e limpar somente os registros de teste identificados.
