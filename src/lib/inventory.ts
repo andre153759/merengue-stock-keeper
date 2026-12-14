@@ -3,12 +3,14 @@ export type InvoiceItem = { sku: string; name: string; unit: string; quantity: n
 export type InvoiceInput = { key: string; number: string; customer: string; issuedAt: string; total: number; items: InvoiceItem[] };
 export type Invoice = InvoiceInput & { id: string; createdAt: string };
 export type Movement = { id: string; productId: string; quantity: number; reason: string; createdAt: string };
+export type Unit = { id: string; code: string; name: string; createdAt: string };
 export const number = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 export const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export const dateLabel = (value: string) => new Date(value).toLocaleDateString('pt-BR');
-export type InventoryData = { products: Product[]; invoices: Invoice[]; movements: Movement[] };
+export const normalizeUnitCode = (value: string) => value.trim().toUpperCase().replace(/\s+/g, '').slice(0, 8);
+export type InventoryData = { products: Product[]; invoices: Invoice[]; movements: Movement[]; units: Unit[] };
 export function inventoryData(userId: string | undefined, saved: InventoryData | undefined): InventoryData {
-  return userId && saved ? saved : { products: [], invoices: [], movements: [] };
+  return userId && saved ? saved : { products: [], invoices: [], movements: [], units: [] };
 }
 export function parseNfe(xml: string): InvoiceInput {
   if (/<!DOCTYPE|<!ENTITY/i.test(xml)) throw new Error('XML com declaração externa não é permitido.');

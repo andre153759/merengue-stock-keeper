@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Inventory application
+- Keep per-account reference data (units of measure) in owner-scoped tables seeded by the signup trigger, never as constants in the interface.
 - Keep inventory business transactions in authenticated PostgreSQL RPCs with row locks and immutable movement records, so invoice import is atomic and duplicate keys cannot debit stock twice.
 - Keep the public dashboard empty until a verified Cloud session exists and load only persisted account data; route all signed-out write actions to sign-in to prevent unsaved inventory changes.
 - Reuse the inventory provider and workspace across content routes, so filters, imports, and saved changes remain consistent between screens.

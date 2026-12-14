@@ -8,6 +8,20 @@
       "when": 1796473585110,
       "tag": "0000_inventory_nfe",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797257341427,
+      "tag": "0001_create_units",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797257368485,
+      "tag": "0002_units_policies_initplan",
+      "breakpoints": true
     }
   ]
 }
