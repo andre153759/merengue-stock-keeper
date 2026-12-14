@@ -4,8 +4,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { inventoryData, invoiceStock, normalizeUnitCode, type Product, type Invoice, type InvoiceInput, type Movement, type Unit } from '@/lib/inventory';
 import type { User } from '@supabase/supabase-js';
 import type { Json } from '@/integrations/supabase/types';
+import { validateProductEdit, validateProductDelete, type ProductDetails } from '@/lib/product-management';
 
-type InventoryContext = { products: Product[]; invoices: Invoice[]; movements: Movement[]; units: Unit[]; user: User | null; loading: boolean; error: string | null; createProduct: (data: Omit<Product,'id'|'stock'>) => Promise<void>; addStock: (id: string, quantity: number, reason: string) => Promise<void>; registerInvoice: (invoice: InvoiceInput) => Promise<void>; createUnit: (code: string, name: string) => Promise<void>; deleteUnit: (id: string) => Promise<void>; refresh: () => void; signOut: () => Promise<void> };
+type InventoryContext = { products: Product[]; invoices: Invoice[]; movements: Movement[]; units: Unit[]; user: User | null; loading: boolean; error: string | null; createProduct: (data: Omit<Product,'id'|'stock'>) => Promise<void>; editProduct: (id: string, value: ProductDetails) => Promise<void>; deleteProduct: (id: string) => Promise<void>; addStock: (id: string, quantity: number, reason: string) => Promise<void>; registerInvoice: (invoice: InvoiceInput) => Promise<void>; createUnit: (code: string, name: string) => Promise<void>; deleteUnit: (id: string) => Promise<void>; refresh: () => void; signOut: () => Promise<void> };
 const Context = createContext<InventoryContext | null>(null);
 export function InventoryProvider({children}: {children: ReactNode}) {
  const [user,setUser] = useState<User|null>(null);
@@ -25,6 +26,24 @@ export function InventoryProvider({children}: {children: ReactNode}) {
   if(data.products.some(p=>p.sku===value.sku))throw new Error('Já existe um produto com este código.');
   if(user){const {error}=await supabase.from('products').insert({...value,owner_id:user.id,stock:0});if(error)throw new Error(error.code==='23505'?'Código de produto já cadastrado.':'Não foi possível cadastrar o produto.');refresh();}
 
+ };
+ const editProduct=async(id:string,value:ProductDetails)=>{
+  if(!user) throw new Error('Entre na sua conta para editar produtos.');
+  const product=data.products.find(p=>p.id===id);
+  if(!product) throw new Error('Produto não encontrado.');
+  validateProductEdit(product,value,data.products,data.units,data.movements);
+  const {error}=await supabase.rpc('edit_product',{p_product:id,p_name:value.name,p_sku:value.sku,p_unit:value.unit,p_category:value.category,p_minimum:value.minimum});
+  if(error) throw new Error(error.message);
+  await client.invalidateQueries({queryKey:['inventory']});
+ };
+ const deleteProduct=async(id:string)=>{
+  if(!user) throw new Error('Entre na sua conta para excluir produtos.');
+  const product=data.products.find(p=>p.id===id);
+  if(!product) throw new Error('Produto não encontrado.');
+  validateProductDelete(product,data.movements);
+  const {error}=await supabase.rpc('delete_product',{p_product:id});
+  if(error) throw new Error(error.message);
+  await client.invalidateQueries({queryKey:['inventory']});
  };
  const addStock=async(id:string,quantity:number,reason:string)=>{
   if(!user) throw new Error('Entre na sua conta para registrar entradas.');
@@ -51,6 +70,6 @@ export function InventoryProvider({children}: {children: ReactNode}) {
   if(error) throw new Error('Não foi possível excluir a unidade.');
   refresh();
  };
- return <Context.Provider value={{...data,user,loading:!ready||(!!user&&query.isPending),error:query.error?.message??null,createProduct,addStock,registerInvoice,createUnit,deleteUnit,refresh,signOut:async()=>{await supabase.auth.signOut();}}}>{children}</Context.Provider>;
+ return <Context.Provider value={{...data,user,loading:!ready||(!!user&&query.isPending),error:query.error?.message??null,createProduct,editProduct,deleteProduct,addStock,registerInvoice,createUnit,deleteUnit,refresh,signOut:async()=>{await supabase.auth.signOut();}}}>{children}</Context.Provider>;
 }
 export function useInventory(){const context=useContext(Context);if(!context)throw new Error('Inventory provider missing');return context;}

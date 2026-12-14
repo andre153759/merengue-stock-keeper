@@ -168,6 +168,18 @@ export type Database = {
         Args: { p_product: string; p_quantity: number; p_reason: string }
         Returns: undefined
       }
+      delete_product: { Args: { p_product: string }; Returns: undefined }
+      edit_product: {
+        Args: {
+          p_category: string
+          p_minimum: number
+          p_name: string
+          p_product: string
+          p_sku: string
+          p_unit: string
+        }
+        Returns: undefined
+      }
       register_invoice: { Args: { p_invoice: Json }; Returns: string }
     }
     Enums: {
